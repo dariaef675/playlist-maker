@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Playlist Maker</string>
+
+    <string name="main_search">Поиск</string>
+    <string name="main_playlists">Плейлисты</string>
+    <string name="main_favorites">Избранное</string>
+    <string name="main_settings">Настройки</string>
+
+    <string name="button_pressed_toast">Нажата кнопка \"%1$s\"</string>
+</resources>
