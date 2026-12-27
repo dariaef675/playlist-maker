@@ -1,5 +1,6 @@
 package com.practicum.playlistmaker
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
@@ -32,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,35 +46,49 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         setContent {
             PlaylistMakerTheme {
-                val context = LocalContext.current
                 MainScreen(
-                    onMenuItemClick = { title ->
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.button_pressed_toast, title),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+                    onSearchClick = {
+                        startActivity(Intent(this, SearchActivity::class.java))
+                    },
+                    onPlaylistsClick = { showButtonToast(R.string.main_playlists) },
+                    onFavoritesClick = { showButtonToast(R.string.main_favorites) },
+                    onSettingsClick = {
+                        startActivity(Intent(this, SettingsActivity::class.java))
+                    },
                 )
             }
         }
+    }
+
+    // Экраны «Плейлисты» и «Избранное» появятся в следующих спринтах
+    private fun showButtonToast(@StringRes titleRes: Int) {
+        Toast.makeText(
+            this,
+            getString(R.string.button_pressed_toast, getString(titleRes)),
+            Toast.LENGTH_SHORT
+        ).show()
     }
 }
 
 private data class MenuItem(
     @DrawableRes val iconRes: Int,
     @StringRes val titleRes: Int,
-)
-
-private val menuItems = listOf(
-    MenuItem(R.drawable.ic_search, R.string.main_search),
-    MenuItem(R.drawable.ic_library, R.string.main_playlists),
-    MenuItem(R.drawable.ic_favorite_border, R.string.main_favorites),
-    MenuItem(R.drawable.ic_settings, R.string.main_settings),
+    val onClick: () -> Unit,
 )
 
 @Composable
-fun MainScreen(onMenuItemClick: (title: String) -> Unit) {
+fun MainScreen(
+    onSearchClick: () -> Unit,
+    onPlaylistsClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+) {
+    val menuItems = listOf(
+        MenuItem(R.drawable.ic_search, R.string.main_search, onSearchClick),
+        MenuItem(R.drawable.ic_library, R.string.main_playlists, onPlaylistsClick),
+        MenuItem(R.drawable.ic_favorite_border, R.string.main_favorites, onFavoritesClick),
+        MenuItem(R.drawable.ic_settings, R.string.main_settings, onSettingsClick),
+    )
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -97,11 +111,10 @@ fun MainScreen(onMenuItemClick: (title: String) -> Unit) {
                     .clip(RoundedCornerShape(16.dp))
             ) {
                 menuItems.forEach { item ->
-                    val title = stringResource(item.titleRes)
                     MainMenuRow(
                         iconRes = item.iconRes,
-                        title = title,
-                        onClick = { onMenuItemClick(title) },
+                        title = stringResource(item.titleRes),
+                        onClick = item.onClick,
                     )
                 }
             }
@@ -168,6 +181,11 @@ private fun MainMenuRow(
 @Composable
 private fun MainScreenPreview() {
     PlaylistMakerTheme {
-        MainScreen(onMenuItemClick = {})
+        MainScreen(
+            onSearchClick = {},
+            onPlaylistsClick = {},
+            onFavoritesClick = {},
+            onSettingsClick = {},
+        )
     }
 }
